@@ -1,0 +1,18 @@
+[
+  {
+    "id": "waymo-144-method-comparison",
+    "title": "Pedestrians at a crowded corner",
+    "description": "Side-facing view of a busy crosswalk with pedestrians, passing cars and storefronts.",
+    "duration": 19.5,
+    "src": "assets/comparisons/waymo-144-method-comparison.mp4",
+    "poster": "assets/comparisons/waymo-144-method-comparison.webp"
+  },
+  {
+    "id": "waymo-121-method-comparison",
+    "title": "Traffic and a changing signal",
+    "description": "Forward-facing city drive with moving vehicles and a traffic signal that changes state.",
+    "duration": 19.5,
+    "src": "assets/comparisons/waymo-121-method-comparison.mp4",
+    "poster": "assets/comparisons/waymo-121-method-comparison.webp"
+  }
+]

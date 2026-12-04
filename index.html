@@ -1,0 +1,1722 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <link rel="icon" href="data:,">
+  <script>
+    if (window.location.hostname === "bjhyzj.github.io") {
+      const measurementId = "G-W9PL8B25CN";
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function () { window.dataLayer.push(arguments); };
+      window.gtag("js", new Date());
+      window.gtag("config", measurementId);
+
+      const tag = document.createElement("script");
+      tag.async = true;
+      tag.src = "https://www.googletagmanager.com/gtag/js?id=" + measurementId;
+      document.head.appendChild(tag);
+    }
+  </script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="PointWeave reconstructs dynamic driving scenes from sparse context images. Explore the method, experimental results, and videos on Waymo, nuScenes, and Argoverse 2.">
+  <title>PointWeave | Feedforward 4D Driving Reconstruction</title>
+  <link rel="stylesheet" href="styles.css?v=08b63b1cdde8">
+  <script type="application/json" id="showcase-data">
+[
+  {
+    "id": "waymo-crowded-corner",
+    "title": "A crowded street corner",
+    "dataset": "waymo",
+    "description": "Pedestrians gather at a shopfront and enter the crosswalk.",
+    "src": "assets/showcase/waymo-crowded-corner-195f.mp4",
+    "poster": "assets/showcase/waymo-crowded-corner-195f.webp",
+    "duration": 19.5,
+    "players": {
+      "dggt": {
+        "src": "assets/players/waymo-crowded-corner/dggt.mp4",
+        "poster": "assets/players/waymo-crowded-corner/dggt.webp",
+        "width": 576,
+        "height": 384
+      },
+      "storm": {
+        "src": "assets/players/waymo-crowded-corner/storm.mp4",
+        "poster": "assets/players/waymo-crowded-corner/storm.webp",
+        "width": 576,
+        "height": 384
+      },
+      "unisplat": {
+        "src": "assets/players/waymo-crowded-corner/unisplat.mp4",
+        "poster": "assets/players/waymo-crowded-corner/unisplat.webp",
+        "width": 576,
+        "height": 384
+      },
+      "pointweave": {
+        "src": "assets/players/waymo-crowded-corner/pointweave.mp4",
+        "poster": "assets/players/waymo-crowded-corner/pointweave.webp",
+        "width": 576,
+        "height": 384
+      },
+      "withoutLidar": {
+        "src": "assets/players/waymo-crowded-corner/withoutLidar.mp4",
+        "poster": "assets/players/waymo-crowded-corner/withoutLidar.webp",
+        "width": 576,
+        "height": 384
+      }
+    }
+  },
+  {
+    "id": "waymo-neighborhood-crossing",
+    "title": "A pedestrian crossing in a neighborhood",
+    "dataset": "waymo",
+    "src": "assets/showcase/waymo-neighborhood-crossing-full.mp4",
+    "poster": "assets/showcase/waymo-neighborhood-crossing-full.webp",
+    "duration": 19.4,
+    "description": "A pedestrian walks across a sunlit intersection in front of waiting cars.",
+    "players": {
+      "dggt": {
+        "src": "assets/players/waymo-neighborhood-crossing/dggt.mp4",
+        "poster": "assets/players/waymo-neighborhood-crossing/dggt.webp",
+        "width": 576,
+        "height": 384
+      },
+      "storm": {
+        "src": "assets/players/waymo-neighborhood-crossing/storm.mp4",
+        "poster": "assets/players/waymo-neighborhood-crossing/storm.webp",
+        "width": 576,
+        "height": 384
+      },
+      "unisplat": {
+        "src": "assets/players/waymo-neighborhood-crossing/unisplat.mp4",
+        "poster": "assets/players/waymo-neighborhood-crossing/unisplat.webp",
+        "width": 576,
+        "height": 384
+      },
+      "pointweave": {
+        "src": "assets/players/waymo-neighborhood-crossing/pointweave.mp4",
+        "poster": "assets/players/waymo-neighborhood-crossing/pointweave.webp",
+        "width": 576,
+        "height": 384
+      },
+      "withoutLidar": {
+        "src": "assets/players/waymo-neighborhood-crossing/withoutLidar.mp4",
+        "poster": "assets/players/waymo-neighborhood-crossing/withoutLidar.webp",
+        "width": 576,
+        "height": 384
+      }
+    }
+  },
+  {
+    "id": "waymo-boulevard",
+    "title": "Traffic on a palm-lined boulevard",
+    "dataset": "waymo",
+    "src": "assets/showcase/waymo-boulevard-full.mp4",
+    "poster": "assets/showcase/waymo-boulevard-full.webp",
+    "duration": 19.5,
+    "description": "Cars cross the junction as a light-rail vehicle and pedestrians pass on the left.",
+    "players": {
+      "dggt": {
+        "src": "assets/players/waymo-boulevard/dggt.mp4",
+        "poster": "assets/players/waymo-boulevard/dggt.webp",
+        "width": 576,
+        "height": 384
+      },
+      "storm": {
+        "src": "assets/players/waymo-boulevard/storm.mp4",
+        "poster": "assets/players/waymo-boulevard/storm.webp",
+        "width": 576,
+        "height": 384
+      },
+      "unisplat": {
+        "src": "assets/players/waymo-boulevard/unisplat.mp4",
+        "poster": "assets/players/waymo-boulevard/unisplat.webp",
+        "width": 576,
+        "height": 384
+      },
+      "pointweave": {
+        "src": "assets/players/waymo-boulevard/pointweave.mp4",
+        "poster": "assets/players/waymo-boulevard/pointweave.webp",
+        "width": 576,
+        "height": 384
+      },
+      "withoutLidar": {
+        "src": "assets/players/waymo-boulevard/withoutLidar.mp4",
+        "poster": "assets/players/waymo-boulevard/withoutLidar.webp",
+        "width": 576,
+        "height": 384
+      }
+    }
+  },
+  {
+    "id": "waymo-signal",
+    "title": "A changing traffic signal",
+    "dataset": "waymo",
+    "src": "assets/showcase/waymo-signal-full.mp4",
+    "poster": "assets/showcase/waymo-signal-full.webp",
+    "duration": 19.5,
+    "description": "Moving vehicles and a signal changing from green to yellow.",
+    "players": {
+      "dggt": {
+        "src": "assets/players/waymo-signal/dggt.mp4",
+        "poster": "assets/players/waymo-signal/dggt.webp",
+        "width": 576,
+        "height": 384
+      },
+      "storm": {
+        "src": "assets/players/waymo-signal/storm.mp4",
+        "poster": "assets/players/waymo-signal/storm.webp",
+        "width": 576,
+        "height": 384
+      },
+      "unisplat": {
+        "src": "assets/players/waymo-signal/unisplat.mp4",
+        "poster": "assets/players/waymo-signal/unisplat.webp",
+        "width": 576,
+        "height": 384
+      },
+      "pointweave": {
+        "src": "assets/players/waymo-signal/pointweave.mp4",
+        "poster": "assets/players/waymo-signal/pointweave.webp",
+        "width": 576,
+        "height": 384
+      },
+      "withoutLidar": {
+        "src": "assets/players/waymo-signal/withoutLidar.mp4",
+        "poster": "assets/players/waymo-signal/withoutLidar.webp",
+        "width": 576,
+        "height": 384
+      }
+    }
+  },
+  {
+    "id": "waymo-highway",
+    "title": "Passing vehicles on a highway",
+    "dataset": "waymo",
+    "description": "A side camera follows nearby vehicles through the changing light of a highway underpass.",
+    "src": "assets/showcase/waymo-highway-full.mp4",
+    "poster": "assets/showcase/waymo-highway-full.webp",
+    "duration": 19.4,
+    "players": {
+      "dggt": {
+        "src": "assets/players/waymo-highway/dggt.mp4",
+        "poster": "assets/players/waymo-highway/dggt.webp",
+        "width": 576,
+        "height": 384
+      },
+      "storm": {
+        "src": "assets/players/waymo-highway/storm.mp4",
+        "poster": "assets/players/waymo-highway/storm.webp",
+        "width": 576,
+        "height": 384
+      },
+      "unisplat": {
+        "src": "assets/players/waymo-highway/unisplat.mp4",
+        "poster": "assets/players/waymo-highway/unisplat.webp",
+        "width": 576,
+        "height": 384
+      },
+      "pointweave": {
+        "src": "assets/players/waymo-highway/pointweave.mp4",
+        "poster": "assets/players/waymo-highway/pointweave.webp",
+        "width": 576,
+        "height": 384
+      },
+      "withoutLidar": {
+        "src": "assets/players/waymo-highway/withoutLidar.mp4",
+        "poster": "assets/players/waymo-highway/withoutLidar.webp",
+        "width": 576,
+        "height": 384
+      }
+    }
+  },
+  {
+    "id": "waymo-night-junction",
+    "title": "A city junction at night",
+    "dataset": "waymo",
+    "description": "Traffic crosses an intersection lit by headlamps, traffic signals, and shop signs.",
+    "src": "assets/showcase/waymo-night-junction-full.mp4",
+    "poster": "assets/showcase/waymo-night-junction-full.webp",
+    "duration": 19.5,
+    "players": {
+      "dggt": {
+        "src": "assets/players/waymo-night-junction/dggt.mp4",
+        "poster": "assets/players/waymo-night-junction/dggt.webp",
+        "width": 576,
+        "height": 384
+      },
+      "storm": {
+        "src": "assets/players/waymo-night-junction/storm.mp4",
+        "poster": "assets/players/waymo-night-junction/storm.webp",
+        "width": 576,
+        "height": 384
+      },
+      "unisplat": {
+        "src": "assets/players/waymo-night-junction/unisplat.mp4",
+        "poster": "assets/players/waymo-night-junction/unisplat.webp",
+        "width": 576,
+        "height": 384
+      },
+      "pointweave": {
+        "src": "assets/players/waymo-night-junction/pointweave.mp4",
+        "poster": "assets/players/waymo-night-junction/pointweave.webp",
+        "width": 576,
+        "height": 384
+      },
+      "withoutLidar": {
+        "src": "assets/players/waymo-night-junction/withoutLidar.mp4",
+        "poster": "assets/players/waymo-night-junction/withoutLidar.webp",
+        "width": 576,
+        "height": 384
+      }
+    }
+  },
+  {
+    "id": "waymo-neighborhood-turn",
+    "title": "Turning onto a residential street",
+    "dataset": "waymo",
+    "description": "The camera turns past sunlit trees, painted lane markings, and roadside buildings.",
+    "src": "assets/showcase/waymo-neighborhood-turn-full.mp4",
+    "poster": "assets/showcase/waymo-neighborhood-turn-full.webp",
+    "duration": 19.3,
+    "players": {
+      "dggt": {
+        "src": "assets/players/waymo-neighborhood-turn/dggt.mp4",
+        "poster": "assets/players/waymo-neighborhood-turn/dggt.webp",
+        "width": 576,
+        "height": 384
+      },
+      "storm": {
+        "src": "assets/players/waymo-neighborhood-turn/storm.mp4",
+        "poster": "assets/players/waymo-neighborhood-turn/storm.webp",
+        "width": 576,
+        "height": 384
+      },
+      "unisplat": {
+        "src": "assets/players/waymo-neighborhood-turn/unisplat.mp4",
+        "poster": "assets/players/waymo-neighborhood-turn/unisplat.webp",
+        "width": 576,
+        "height": 384
+      },
+      "pointweave": {
+        "src": "assets/players/waymo-neighborhood-turn/pointweave.mp4",
+        "poster": "assets/players/waymo-neighborhood-turn/pointweave.webp",
+        "width": 576,
+        "height": 384
+      },
+      "withoutLidar": {
+        "src": "assets/players/waymo-neighborhood-turn/withoutLidar.mp4",
+        "poster": "assets/players/waymo-neighborhood-turn/withoutLidar.webp",
+        "width": 576,
+        "height": 384
+      }
+    }
+  },
+  {
+    "id": "waymo-curbside-pedestrians",
+    "title": "Pedestrians at the curb",
+    "dataset": "waymo",
+    "description": "A side camera follows pedestrian motion through an urban intersection.",
+    "src": "assets/showcase/waymo-curbside-pedestrians-full.mp4",
+    "poster": "assets/showcase/waymo-curbside-pedestrians-full.webp",
+    "duration": 19.4,
+    "players": {
+      "dggt": {
+        "src": "assets/players/waymo-curbside-pedestrians/dggt.mp4",
+        "poster": "assets/players/waymo-curbside-pedestrians/dggt.webp",
+        "width": 576,
+        "height": 384
+      },
+      "storm": {
+        "src": "assets/players/waymo-curbside-pedestrians/storm.mp4",
+        "poster": "assets/players/waymo-curbside-pedestrians/storm.webp",
+        "width": 576,
+        "height": 384
+      },
+      "unisplat": {
+        "src": "assets/players/waymo-curbside-pedestrians/unisplat.mp4",
+        "poster": "assets/players/waymo-curbside-pedestrians/unisplat.webp",
+        "width": 576,
+        "height": 384
+      },
+      "pointweave": {
+        "src": "assets/players/waymo-curbside-pedestrians/pointweave.mp4",
+        "poster": "assets/players/waymo-curbside-pedestrians/pointweave.webp",
+        "width": 576,
+        "height": 384
+      },
+      "withoutLidar": {
+        "src": "assets/players/waymo-curbside-pedestrians/withoutLidar.mp4",
+        "poster": "assets/players/waymo-curbside-pedestrians/withoutLidar.webp",
+        "width": 576,
+        "height": 384
+      }
+    }
+  },
+  {
+    "id": "waymo-crowded-roadside",
+    "title": "A crowd along the roadway",
+    "dataset": "waymo",
+    "description": "A wide sunny avenue with groups of people near the curb and moving traffic.",
+    "src": "assets/showcase/waymo-crowded-roadside-full.mp4",
+    "poster": "assets/showcase/waymo-crowded-roadside-full.webp",
+    "duration": 19.4,
+    "players": {
+      "dggt": {
+        "src": "assets/players/waymo-crowded-roadside/dggt.mp4",
+        "poster": "assets/players/waymo-crowded-roadside/dggt.webp",
+        "width": 576,
+        "height": 384
+      },
+      "storm": {
+        "src": "assets/players/waymo-crowded-roadside/storm.mp4",
+        "poster": "assets/players/waymo-crowded-roadside/storm.webp",
+        "width": 576,
+        "height": 384
+      },
+      "unisplat": {
+        "src": "assets/players/waymo-crowded-roadside/unisplat.mp4",
+        "poster": "assets/players/waymo-crowded-roadside/unisplat.webp",
+        "width": 576,
+        "height": 384
+      },
+      "pointweave": {
+        "src": "assets/players/waymo-crowded-roadside/pointweave.mp4",
+        "poster": "assets/players/waymo-crowded-roadside/pointweave.webp",
+        "width": 576,
+        "height": 384
+      },
+      "withoutLidar": {
+        "src": "assets/players/waymo-crowded-roadside/withoutLidar.mp4",
+        "poster": "assets/players/waymo-crowded-roadside/withoutLidar.webp",
+        "width": 576,
+        "height": 384
+      }
+    }
+  },
+  {
+    "id": "waymo-shopping-center",
+    "title": "A shopping-center drive",
+    "dataset": "waymo",
+    "description": "Vehicles and people share a busy parking-lot entrance.",
+    "src": "assets/showcase/waymo-shopping-center-full.mp4",
+    "poster": "assets/showcase/waymo-shopping-center-full.webp",
+    "duration": 19.5,
+    "players": {
+      "dggt": {
+        "src": "assets/players/waymo-shopping-center/dggt.mp4",
+        "poster": "assets/players/waymo-shopping-center/dggt.webp",
+        "width": 576,
+        "height": 384
+      },
+      "storm": {
+        "src": "assets/players/waymo-shopping-center/storm.mp4",
+        "poster": "assets/players/waymo-shopping-center/storm.webp",
+        "width": 576,
+        "height": 384
+      },
+      "unisplat": {
+        "src": "assets/players/waymo-shopping-center/unisplat.mp4",
+        "poster": "assets/players/waymo-shopping-center/unisplat.webp",
+        "width": 576,
+        "height": 384
+      },
+      "pointweave": {
+        "src": "assets/players/waymo-shopping-center/pointweave.mp4",
+        "poster": "assets/players/waymo-shopping-center/pointweave.webp",
+        "width": 576,
+        "height": 384
+      },
+      "withoutLidar": {
+        "src": "assets/players/waymo-shopping-center/withoutLidar.mp4",
+        "poster": "assets/players/waymo-shopping-center/withoutLidar.webp",
+        "width": 576,
+        "height": 384
+      }
+    }
+  },
+  {
+    "id": "waymo-heavy-traffic",
+    "title": "Approaching heavy traffic",
+    "dataset": "waymo",
+    "description": "Several lanes of vehicles converge at a broad intersection.",
+    "src": "assets/showcase/waymo-heavy-traffic-full.mp4",
+    "poster": "assets/showcase/waymo-heavy-traffic-full.webp",
+    "duration": 19.5,
+    "players": {
+      "dggt": {
+        "src": "assets/players/waymo-heavy-traffic/dggt.mp4",
+        "poster": "assets/players/waymo-heavy-traffic/dggt.webp",
+        "width": 576,
+        "height": 384
+      },
+      "storm": {
+        "src": "assets/players/waymo-heavy-traffic/storm.mp4",
+        "poster": "assets/players/waymo-heavy-traffic/storm.webp",
+        "width": 576,
+        "height": 384
+      },
+      "unisplat": {
+        "src": "assets/players/waymo-heavy-traffic/unisplat.mp4",
+        "poster": "assets/players/waymo-heavy-traffic/unisplat.webp",
+        "width": 576,
+        "height": 384
+      },
+      "pointweave": {
+        "src": "assets/players/waymo-heavy-traffic/pointweave.mp4",
+        "poster": "assets/players/waymo-heavy-traffic/pointweave.webp",
+        "width": 576,
+        "height": 384
+      },
+      "withoutLidar": {
+        "src": "assets/players/waymo-heavy-traffic/withoutLidar.mp4",
+        "poster": "assets/players/waymo-heavy-traffic/withoutLidar.webp",
+        "width": 576,
+        "height": 384
+      }
+    }
+  },
+  {
+    "id": "waymo-downtown-crosswalks",
+    "title": "Crosswalks between downtown towers",
+    "dataset": "waymo",
+    "description": "A continuous city drive across wide crosswalks with traffic signals and tall buildings.",
+    "src": "assets/showcase/waymo-downtown-crosswalks-full.mp4",
+    "poster": "assets/showcase/waymo-downtown-crosswalks-full.webp",
+    "duration": 19.5,
+    "players": {
+      "dggt": {
+        "src": "assets/players/waymo-downtown-crosswalks/dggt.mp4",
+        "poster": "assets/players/waymo-downtown-crosswalks/dggt.webp",
+        "width": 576,
+        "height": 384
+      },
+      "storm": {
+        "src": "assets/players/waymo-downtown-crosswalks/storm.mp4",
+        "poster": "assets/players/waymo-downtown-crosswalks/storm.webp",
+        "width": 576,
+        "height": 384
+      },
+      "unisplat": {
+        "src": "assets/players/waymo-downtown-crosswalks/unisplat.mp4",
+        "poster": "assets/players/waymo-downtown-crosswalks/unisplat.webp",
+        "width": 576,
+        "height": 384
+      },
+      "pointweave": {
+        "src": "assets/players/waymo-downtown-crosswalks/pointweave.mp4",
+        "poster": "assets/players/waymo-downtown-crosswalks/pointweave.webp",
+        "width": 576,
+        "height": 384
+      },
+      "withoutLidar": {
+        "src": "assets/players/waymo-downtown-crosswalks/withoutLidar.mp4",
+        "poster": "assets/players/waymo-downtown-crosswalks/withoutLidar.webp",
+        "width": 576,
+        "height": 384
+      }
+    }
+  },
+  {
+    "id": "waymo-rain-delivery-van",
+    "title": "Following a van in the rain",
+    "dataset": "waymo",
+    "description": "A delivery van moves along a wet city street between parked cars.",
+    "src": "assets/showcase/waymo-rain-delivery-van-full.mp4",
+    "poster": "assets/showcase/waymo-rain-delivery-van-full.webp",
+    "duration": 19.5,
+    "players": {
+      "dggt": {
+        "src": "assets/players/waymo-rain-delivery-van/dggt.mp4",
+        "poster": "assets/players/waymo-rain-delivery-van/dggt.webp",
+        "width": 576,
+        "height": 384
+      },
+      "storm": {
+        "src": "assets/players/waymo-rain-delivery-van/storm.mp4",
+        "poster": "assets/players/waymo-rain-delivery-van/storm.webp",
+        "width": 576,
+        "height": 384
+      },
+      "unisplat": {
+        "src": "assets/players/waymo-rain-delivery-van/unisplat.mp4",
+        "poster": "assets/players/waymo-rain-delivery-van/unisplat.webp",
+        "width": 576,
+        "height": 384
+      },
+      "pointweave": {
+        "src": "assets/players/waymo-rain-delivery-van/pointweave.mp4",
+        "poster": "assets/players/waymo-rain-delivery-van/pointweave.webp",
+        "width": 576,
+        "height": 384
+      },
+      "withoutLidar": {
+        "src": "assets/players/waymo-rain-delivery-van/withoutLidar.mp4",
+        "poster": "assets/players/waymo-rain-delivery-van/withoutLidar.webp",
+        "width": 576,
+        "height": 384
+      }
+    }
+  },
+  {
+    "id": "waymo-downtown-brake-lights",
+    "title": "A downtown traffic queue",
+    "dataset": "waymo",
+    "description": "Brake lights and merging traffic stand out on a narrow downtown approach.",
+    "src": "assets/showcase/waymo-downtown-brake-lights-full.mp4",
+    "poster": "assets/showcase/waymo-downtown-brake-lights-full.webp",
+    "duration": 19.5,
+    "players": {
+      "dggt": {
+        "src": "assets/players/waymo-downtown-brake-lights/dggt.mp4",
+        "poster": "assets/players/waymo-downtown-brake-lights/dggt.webp",
+        "width": 576,
+        "height": 384
+      },
+      "storm": {
+        "src": "assets/players/waymo-downtown-brake-lights/storm.mp4",
+        "poster": "assets/players/waymo-downtown-brake-lights/storm.webp",
+        "width": 576,
+        "height": 384
+      },
+      "unisplat": {
+        "src": "assets/players/waymo-downtown-brake-lights/unisplat.mp4",
+        "poster": "assets/players/waymo-downtown-brake-lights/unisplat.webp",
+        "width": 576,
+        "height": 384
+      },
+      "pointweave": {
+        "src": "assets/players/waymo-downtown-brake-lights/pointweave.mp4",
+        "poster": "assets/players/waymo-downtown-brake-lights/pointweave.webp",
+        "width": 576,
+        "height": 384
+      },
+      "withoutLidar": {
+        "src": "assets/players/waymo-downtown-brake-lights/withoutLidar.mp4",
+        "poster": "assets/players/waymo-downtown-brake-lights/withoutLidar.webp",
+        "width": 576,
+        "height": 384
+      }
+    }
+  },
+  {
+    "id": "nuscenes-steel-bridge",
+    "title": "Crossing a steel bridge",
+    "dataset": "nuscenes",
+    "description": "A turn onto a bridge with opposing traffic and exposed steelwork.",
+    "src": "assets/showcase/nuscenes-steel-bridge-full.mp4",
+    "poster": "assets/showcase/nuscenes-steel-bridge-full.webp",
+    "duration": 19.2,
+    "players": {
+      "dggt": {
+        "src": "assets/players/nuscenes-steel-bridge/dggt.mp4",
+        "poster": "assets/players/nuscenes-steel-bridge/dggt.webp",
+        "width": 640,
+        "height": 360
+      },
+      "storm": {
+        "src": "assets/players/nuscenes-steel-bridge/storm.mp4",
+        "poster": "assets/players/nuscenes-steel-bridge/storm.webp",
+        "width": 640,
+        "height": 360
+      },
+      "unisplat": {
+        "src": "assets/players/nuscenes-steel-bridge/unisplat.mp4",
+        "poster": "assets/players/nuscenes-steel-bridge/unisplat.webp",
+        "width": 640,
+        "height": 360
+      },
+      "pointweave": {
+        "src": "assets/players/nuscenes-steel-bridge/pointweave.mp4",
+        "poster": "assets/players/nuscenes-steel-bridge/pointweave.webp",
+        "width": 640,
+        "height": 360
+      },
+      "withoutLidar": {
+        "src": "assets/players/nuscenes-steel-bridge/withoutLidar.mp4",
+        "poster": "assets/players/nuscenes-steel-bridge/withoutLidar.webp",
+        "width": 640,
+        "height": 360,
+        "label": "PointWeave (without LiDAR, zero-shot)"
+      }
+    }
+  },
+  {
+    "id": "nuscenes-construction-turn",
+    "title": "Turning through roadworks",
+    "dataset": "nuscenes",
+    "description": "The route turns past construction barriers and a bus near a modern complex.",
+    "src": "assets/showcase/nuscenes-construction-turn-full.mp4",
+    "poster": "assets/showcase/nuscenes-construction-turn-full.webp",
+    "duration": 18.7,
+    "players": {
+      "dggt": {
+        "src": "assets/players/nuscenes-construction-turn/dggt.mp4",
+        "poster": "assets/players/nuscenes-construction-turn/dggt.webp",
+        "width": 640,
+        "height": 360
+      },
+      "storm": {
+        "src": "assets/players/nuscenes-construction-turn/storm.mp4",
+        "poster": "assets/players/nuscenes-construction-turn/storm.webp",
+        "width": 640,
+        "height": 360
+      },
+      "unisplat": {
+        "src": "assets/players/nuscenes-construction-turn/unisplat.mp4",
+        "poster": "assets/players/nuscenes-construction-turn/unisplat.webp",
+        "width": 640,
+        "height": 360
+      },
+      "pointweave": {
+        "src": "assets/players/nuscenes-construction-turn/pointweave.mp4",
+        "poster": "assets/players/nuscenes-construction-turn/pointweave.webp",
+        "width": 640,
+        "height": 360
+      },
+      "withoutLidar": {
+        "src": "assets/players/nuscenes-construction-turn/withoutLidar.mp4",
+        "poster": "assets/players/nuscenes-construction-turn/withoutLidar.webp",
+        "width": 640,
+        "height": 360,
+        "label": "PointWeave (without LiDAR, zero-shot)"
+      }
+    }
+  },
+  {
+    "id": "nuscenes-tree-lined-crossing",
+    "title": "Pedestrians at a tree-lined junction",
+    "dataset": "nuscenes",
+    "description": "Several pedestrians cross while the vehicle approaches a tree-lined junction.",
+    "src": "assets/showcase/nuscenes-tree-lined-crossing-full.mp4",
+    "poster": "assets/showcase/nuscenes-tree-lined-crossing-full.webp",
+    "duration": 19.7,
+    "players": {
+      "dggt": {
+        "src": "assets/players/nuscenes-tree-lined-crossing/dggt.mp4",
+        "poster": "assets/players/nuscenes-tree-lined-crossing/dggt.webp",
+        "width": 640,
+        "height": 360
+      },
+      "storm": {
+        "src": "assets/players/nuscenes-tree-lined-crossing/storm.mp4",
+        "poster": "assets/players/nuscenes-tree-lined-crossing/storm.webp",
+        "width": 640,
+        "height": 360
+      },
+      "unisplat": {
+        "src": "assets/players/nuscenes-tree-lined-crossing/unisplat.mp4",
+        "poster": "assets/players/nuscenes-tree-lined-crossing/unisplat.webp",
+        "width": 640,
+        "height": 360
+      },
+      "pointweave": {
+        "src": "assets/players/nuscenes-tree-lined-crossing/pointweave.mp4",
+        "poster": "assets/players/nuscenes-tree-lined-crossing/pointweave.webp",
+        "width": 640,
+        "height": 360
+      },
+      "withoutLidar": {
+        "src": "assets/players/nuscenes-tree-lined-crossing/withoutLidar.mp4",
+        "poster": "assets/players/nuscenes-tree-lined-crossing/withoutLidar.webp",
+        "width": 640,
+        "height": 360,
+        "label": "PointWeave (without LiDAR, zero-shot)"
+      }
+    }
+  },
+  {
+    "id": "av2-signal-and-bus",
+    "title": "Signals and buses at a wide junction",
+    "dataset": "av2",
+    "description": "A signal change and a bus crossing illustrate time-varying appearance in a wide intersection.",
+    "src": "assets/showcase/av2-signal-and-bus-full.mp4",
+    "poster": "assets/showcase/av2-signal-and-bus-full.webp",
+    "duration": 15.1,
+    "players": {
+      "dggt": {
+        "src": "assets/players/av2-signal-and-bus/dggt.mp4",
+        "poster": "assets/players/av2-signal-and-bus/dggt.webp",
+        "width": 640,
+        "height": 638
+      },
+      "storm": {
+        "src": "assets/players/av2-signal-and-bus/storm.mp4",
+        "poster": "assets/players/av2-signal-and-bus/storm.webp",
+        "width": 640,
+        "height": 638
+      },
+      "unisplat": {
+        "src": "assets/players/av2-signal-and-bus/unisplat.mp4",
+        "poster": "assets/players/av2-signal-and-bus/unisplat.webp",
+        "width": 640,
+        "height": 638
+      },
+      "pointweave": {
+        "src": "assets/players/av2-signal-and-bus/pointweave.mp4",
+        "poster": "assets/players/av2-signal-and-bus/pointweave.webp",
+        "width": 640,
+        "height": 638
+      },
+      "withoutLidar": {
+        "src": "assets/players/av2-signal-and-bus/withoutLidar.mp4",
+        "poster": "assets/players/av2-signal-and-bus/withoutLidar.webp",
+        "width": 640,
+        "height": 638,
+        "label": "PointWeave (without LiDAR, zero-shot)"
+      }
+    }
+  },
+  {
+    "id": "av2-snowy-intersections",
+    "title": "Turning through snowy intersections",
+    "dataset": "av2",
+    "description": "The camera turns through two intersections lined with snow and brick buildings.",
+    "src": "assets/showcase/av2-snowy-intersections-full.mp4",
+    "poster": "assets/showcase/av2-snowy-intersections-full.webp",
+    "duration": 19.2,
+    "players": {
+      "dggt": {
+        "src": "assets/players/av2-snowy-intersections/dggt.mp4",
+        "poster": "assets/players/av2-snowy-intersections/dggt.webp",
+        "width": 640,
+        "height": 638
+      },
+      "storm": {
+        "src": "assets/players/av2-snowy-intersections/storm.mp4",
+        "poster": "assets/players/av2-snowy-intersections/storm.webp",
+        "width": 640,
+        "height": 638
+      },
+      "unisplat": {
+        "src": "assets/players/av2-snowy-intersections/unisplat.mp4",
+        "poster": "assets/players/av2-snowy-intersections/unisplat.webp",
+        "width": 640,
+        "height": 638
+      },
+      "pointweave": {
+        "src": "assets/players/av2-snowy-intersections/pointweave.mp4",
+        "poster": "assets/players/av2-snowy-intersections/pointweave.webp",
+        "width": 640,
+        "height": 638
+      },
+      "withoutLidar": {
+        "src": "assets/players/av2-snowy-intersections/withoutLidar.mp4",
+        "poster": "assets/players/av2-snowy-intersections/withoutLidar.webp",
+        "width": 640,
+        "height": 638,
+        "label": "PointWeave (without LiDAR, zero-shot)"
+      }
+    }
+  },
+  {
+    "id": "av2-busy-city-junction",
+    "title": "Moving through busy city traffic",
+    "dataset": "av2",
+    "description": "Oncoming vehicles, crosswalks, and alternating sun and shadow fill a city approach.",
+    "src": "assets/showcase/av2-busy-city-junction-full.mp4",
+    "poster": "assets/showcase/av2-busy-city-junction-full.webp",
+    "duration": 15.1,
+    "players": {
+      "dggt": {
+        "src": "assets/players/av2-busy-city-junction/dggt.mp4",
+        "poster": "assets/players/av2-busy-city-junction/dggt.webp",
+        "width": 640,
+        "height": 638
+      },
+      "storm": {
+        "src": "assets/players/av2-busy-city-junction/storm.mp4",
+        "poster": "assets/players/av2-busy-city-junction/storm.webp",
+        "width": 640,
+        "height": 638
+      },
+      "unisplat": {
+        "src": "assets/players/av2-busy-city-junction/unisplat.mp4",
+        "poster": "assets/players/av2-busy-city-junction/unisplat.webp",
+        "width": 640,
+        "height": 638
+      },
+      "pointweave": {
+        "src": "assets/players/av2-busy-city-junction/pointweave.mp4",
+        "poster": "assets/players/av2-busy-city-junction/pointweave.webp",
+        "width": 640,
+        "height": 638
+      },
+      "withoutLidar": {
+        "src": "assets/players/av2-busy-city-junction/withoutLidar.mp4",
+        "poster": "assets/players/av2-busy-city-junction/withoutLidar.webp",
+        "width": 640,
+        "height": 638,
+        "label": "PointWeave (without LiDAR, zero-shot)"
+      }
+    }
+  },
+  {
+    "id": "waymo-camera-translation",
+    "title": "Moving the camera at a fixed scene time",
+    "dataset": "waymo",
+    "description": "The camera moves left, right, up, and down by up to 0.75 m from its original position.",
+    "src": "assets/showcase/waymo-camera-translation.mp4",
+    "poster": "assets/showcase/waymo-camera-translation.webp",
+    "duration": 6.5,
+    "group": "exploration",
+    "players": {
+      "dggt": {
+        "src": "assets/players/waymo-camera-translation/dggt.mp4",
+        "poster": "assets/players/waymo-camera-translation/dggt.webp",
+        "width": 576,
+        "height": 384
+      },
+      "storm": {
+        "src": "assets/players/waymo-camera-translation/storm.mp4",
+        "poster": "assets/players/waymo-camera-translation/storm.webp",
+        "width": 576,
+        "height": 384
+      },
+      "unisplat": {
+        "src": "assets/players/waymo-camera-translation/unisplat.mp4",
+        "poster": "assets/players/waymo-camera-translation/unisplat.webp",
+        "width": 576,
+        "height": 384
+      },
+      "pointweave": {
+        "src": "assets/players/waymo-camera-translation/pointweave.mp4",
+        "poster": "assets/players/waymo-camera-translation/pointweave.webp",
+        "width": 576,
+        "height": 384
+      },
+      "withoutLidar": {
+        "src": "assets/players/waymo-camera-translation/withoutLidar.mp4",
+        "poster": "assets/players/waymo-camera-translation/withoutLidar.webp",
+        "width": 576,
+        "height": 384
+      }
+    }
+  },
+  {
+    "id": "waymo-exploration-parking-lot",
+    "title": "Across a parking lot",
+    "description": "The camera moves around a pedestrian crossing between parked cars.",
+    "src": "assets/showcase/waymo-exploration-parking-lot.mp4",
+    "poster": "assets/showcase/waymo-exploration-parking-lot.webp",
+    "duration": 6.5,
+    "dataset": "waymo",
+    "group": "exploration",
+    "players": {
+      "dggt": {
+        "src": "assets/players/waymo-exploration-parking-lot/dggt.mp4",
+        "poster": "assets/players/waymo-exploration-parking-lot/dggt.webp",
+        "width": 576,
+        "height": 384
+      },
+      "storm": {
+        "src": "assets/players/waymo-exploration-parking-lot/storm.mp4",
+        "poster": "assets/players/waymo-exploration-parking-lot/storm.webp",
+        "width": 576,
+        "height": 384
+      },
+      "unisplat": {
+        "src": "assets/players/waymo-exploration-parking-lot/unisplat.mp4",
+        "poster": "assets/players/waymo-exploration-parking-lot/unisplat.webp",
+        "width": 576,
+        "height": 384
+      },
+      "pointweave": {
+        "src": "assets/players/waymo-exploration-parking-lot/pointweave.mp4",
+        "poster": "assets/players/waymo-exploration-parking-lot/pointweave.webp",
+        "width": 576,
+        "height": 384
+      },
+      "withoutLidar": {
+        "src": "assets/players/waymo-exploration-parking-lot/withoutLidar.mp4",
+        "poster": "assets/players/waymo-exploration-parking-lot/withoutLidar.webp",
+        "width": 576,
+        "height": 384
+      }
+    }
+  },
+  {
+    "id": "waymo-exploration-city-crosswalk",
+    "title": "A downtown crosswalk",
+    "description": "A fixed-time view of pedestrians, a cyclist and cars at a city intersection.",
+    "src": "assets/showcase/waymo-exploration-city-crosswalk.mp4",
+    "poster": "assets/showcase/waymo-exploration-city-crosswalk.webp",
+    "duration": 6.5,
+    "dataset": "waymo",
+    "group": "exploration",
+    "players": {
+      "dggt": {
+        "src": "assets/players/waymo-exploration-city-crosswalk/dggt.mp4",
+        "poster": "assets/players/waymo-exploration-city-crosswalk/dggt.webp",
+        "width": 576,
+        "height": 384
+      },
+      "storm": {
+        "src": "assets/players/waymo-exploration-city-crosswalk/storm.mp4",
+        "poster": "assets/players/waymo-exploration-city-crosswalk/storm.webp",
+        "width": 576,
+        "height": 384
+      },
+      "unisplat": {
+        "src": "assets/players/waymo-exploration-city-crosswalk/unisplat.mp4",
+        "poster": "assets/players/waymo-exploration-city-crosswalk/unisplat.webp",
+        "width": 576,
+        "height": 384
+      },
+      "pointweave": {
+        "src": "assets/players/waymo-exploration-city-crosswalk/pointweave.mp4",
+        "poster": "assets/players/waymo-exploration-city-crosswalk/pointweave.webp",
+        "width": 576,
+        "height": 384
+      },
+      "withoutLidar": {
+        "src": "assets/players/waymo-exploration-city-crosswalk/withoutLidar.mp4",
+        "poster": "assets/players/waymo-exploration-city-crosswalk/withoutLidar.webp",
+        "width": 576,
+        "height": 384
+      }
+    }
+  },
+  {
+    "id": "waymo-exploration-residential-sidewalk",
+    "title": "A residential sidewalk",
+    "description": "Camera translations show two pedestrians alongside a roadside wall and shrubs.",
+    "src": "assets/showcase/waymo-exploration-residential-sidewalk.mp4",
+    "poster": "assets/showcase/waymo-exploration-residential-sidewalk.webp",
+    "duration": 6.5,
+    "dataset": "waymo",
+    "group": "exploration",
+    "players": {
+      "dggt": {
+        "src": "assets/players/waymo-exploration-residential-sidewalk/dggt.mp4",
+        "poster": "assets/players/waymo-exploration-residential-sidewalk/dggt.webp",
+        "width": 576,
+        "height": 384
+      },
+      "storm": {
+        "src": "assets/players/waymo-exploration-residential-sidewalk/storm.mp4",
+        "poster": "assets/players/waymo-exploration-residential-sidewalk/storm.webp",
+        "width": 576,
+        "height": 384
+      },
+      "unisplat": {
+        "src": "assets/players/waymo-exploration-residential-sidewalk/unisplat.mp4",
+        "poster": "assets/players/waymo-exploration-residential-sidewalk/unisplat.webp",
+        "width": 576,
+        "height": 384
+      },
+      "pointweave": {
+        "src": "assets/players/waymo-exploration-residential-sidewalk/pointweave.mp4",
+        "poster": "assets/players/waymo-exploration-residential-sidewalk/pointweave.webp",
+        "width": 576,
+        "height": 384
+      },
+      "withoutLidar": {
+        "src": "assets/players/waymo-exploration-residential-sidewalk/withoutLidar.mp4",
+        "poster": "assets/players/waymo-exploration-residential-sidewalk/withoutLidar.webp",
+        "width": 576,
+        "height": 384
+      }
+    }
+  },
+  {
+    "id": "waymo-exploration-crowded-corner",
+    "title": "A crowd at a street corner",
+    "dataset": "waymo",
+    "description": "The camera shifts across a group of pedestrians beside the crosswalk.",
+    "group": "exploration",
+    "src": "assets/showcase/waymo-exploration-crowded-corner.mp4",
+    "poster": "assets/showcase/waymo-exploration-crowded-corner.webp",
+    "duration": 6.5,
+    "players": {
+      "dggt": {
+        "src": "assets/players/waymo-exploration-crowded-corner/dggt.mp4",
+        "poster": "assets/players/waymo-exploration-crowded-corner/dggt.webp",
+        "width": 576,
+        "height": 384
+      },
+      "storm": {
+        "src": "assets/players/waymo-exploration-crowded-corner/storm.mp4",
+        "poster": "assets/players/waymo-exploration-crowded-corner/storm.webp",
+        "width": 576,
+        "height": 384
+      },
+      "unisplat": {
+        "src": "assets/players/waymo-exploration-crowded-corner/unisplat.mp4",
+        "poster": "assets/players/waymo-exploration-crowded-corner/unisplat.webp",
+        "width": 576,
+        "height": 384
+      },
+      "pointweave": {
+        "src": "assets/players/waymo-exploration-crowded-corner/pointweave.mp4",
+        "poster": "assets/players/waymo-exploration-crowded-corner/pointweave.webp",
+        "width": 576,
+        "height": 384
+      },
+      "withoutLidar": {
+        "src": "assets/players/waymo-exploration-crowded-corner/withoutLidar.mp4",
+        "poster": "assets/players/waymo-exploration-crowded-corner/withoutLidar.webp",
+        "width": 576,
+        "height": 384
+      }
+    }
+  },
+  {
+    "id": "waymo-exploration-van-occlusion",
+    "title": "A pedestrian beside a van",
+    "dataset": "waymo",
+    "description": "Changes in viewpoint reveal the overlap between a pedestrian and a nearby van.",
+    "group": "exploration",
+    "src": "assets/showcase/waymo-exploration-van-occlusion.mp4",
+    "poster": "assets/showcase/waymo-exploration-van-occlusion.webp",
+    "duration": 6.5,
+    "players": {
+      "dggt": {
+        "src": "assets/players/waymo-exploration-van-occlusion/dggt.mp4",
+        "poster": "assets/players/waymo-exploration-van-occlusion/dggt.webp",
+        "width": 576,
+        "height": 384
+      },
+      "storm": {
+        "src": "assets/players/waymo-exploration-van-occlusion/storm.mp4",
+        "poster": "assets/players/waymo-exploration-van-occlusion/storm.webp",
+        "width": 576,
+        "height": 384
+      },
+      "unisplat": {
+        "src": "assets/players/waymo-exploration-van-occlusion/unisplat.mp4",
+        "poster": "assets/players/waymo-exploration-van-occlusion/unisplat.webp",
+        "width": 576,
+        "height": 384
+      },
+      "pointweave": {
+        "src": "assets/players/waymo-exploration-van-occlusion/pointweave.mp4",
+        "poster": "assets/players/waymo-exploration-van-occlusion/pointweave.webp",
+        "width": 576,
+        "height": 384
+      },
+      "withoutLidar": {
+        "src": "assets/players/waymo-exploration-van-occlusion/withoutLidar.mp4",
+        "poster": "assets/players/waymo-exploration-van-occlusion/withoutLidar.webp",
+        "width": 576,
+        "height": 384
+      }
+    }
+  },
+  {
+    "id": "waymo-exploration-tram",
+    "title": "A tram on a city boulevard",
+    "dataset": "waymo",
+    "description": "The camera moves around a fixed view of city traffic and a tram.",
+    "group": "exploration",
+    "src": "assets/showcase/waymo-exploration-tram.mp4",
+    "poster": "assets/showcase/waymo-exploration-tram.webp",
+    "duration": 6.5,
+    "players": {
+      "dggt": {
+        "src": "assets/players/waymo-exploration-tram/dggt.mp4",
+        "poster": "assets/players/waymo-exploration-tram/dggt.webp",
+        "width": 576,
+        "height": 384
+      },
+      "storm": {
+        "src": "assets/players/waymo-exploration-tram/storm.mp4",
+        "poster": "assets/players/waymo-exploration-tram/storm.webp",
+        "width": 576,
+        "height": 384
+      },
+      "unisplat": {
+        "src": "assets/players/waymo-exploration-tram/unisplat.mp4",
+        "poster": "assets/players/waymo-exploration-tram/unisplat.webp",
+        "width": 576,
+        "height": 384
+      },
+      "pointweave": {
+        "src": "assets/players/waymo-exploration-tram/pointweave.mp4",
+        "poster": "assets/players/waymo-exploration-tram/pointweave.webp",
+        "width": 576,
+        "height": 384
+      },
+      "withoutLidar": {
+        "src": "assets/players/waymo-exploration-tram/withoutLidar.mp4",
+        "poster": "assets/players/waymo-exploration-tram/withoutLidar.webp",
+        "width": 576,
+        "height": 384
+      }
+    }
+  },
+  {
+    "id": "waymo-exploration-intersection-traffic",
+    "title": "Traffic at an intersection",
+    "dataset": "waymo",
+    "description": "Several vehicles share the view as the camera moves sideways and vertically.",
+    "group": "exploration",
+    "src": "assets/showcase/waymo-exploration-intersection-traffic.mp4",
+    "poster": "assets/showcase/waymo-exploration-intersection-traffic.webp",
+    "duration": 6.5,
+    "players": {
+      "dggt": {
+        "src": "assets/players/waymo-exploration-intersection-traffic/dggt.mp4",
+        "poster": "assets/players/waymo-exploration-intersection-traffic/dggt.webp",
+        "width": 576,
+        "height": 384
+      },
+      "storm": {
+        "src": "assets/players/waymo-exploration-intersection-traffic/storm.mp4",
+        "poster": "assets/players/waymo-exploration-intersection-traffic/storm.webp",
+        "width": 576,
+        "height": 384
+      },
+      "unisplat": {
+        "src": "assets/players/waymo-exploration-intersection-traffic/unisplat.mp4",
+        "poster": "assets/players/waymo-exploration-intersection-traffic/unisplat.webp",
+        "width": 576,
+        "height": 384
+      },
+      "pointweave": {
+        "src": "assets/players/waymo-exploration-intersection-traffic/pointweave.mp4",
+        "poster": "assets/players/waymo-exploration-intersection-traffic/pointweave.webp",
+        "width": 576,
+        "height": 384
+      },
+      "withoutLidar": {
+        "src": "assets/players/waymo-exploration-intersection-traffic/withoutLidar.mp4",
+        "poster": "assets/players/waymo-exploration-intersection-traffic/withoutLidar.webp",
+        "width": 576,
+        "height": 384
+      }
+    }
+  },
+  {
+    "id": "waymo-exploration-crossing-traffic",
+    "title": "Crossing traffic from the side",
+    "dataset": "waymo",
+    "description": "A side-facing camera varies its position around the roadside scene.",
+    "group": "exploration",
+    "src": "assets/showcase/waymo-exploration-crossing-traffic.mp4",
+    "poster": "assets/showcase/waymo-exploration-crossing-traffic.webp",
+    "duration": 6.5,
+    "players": {
+      "dggt": {
+        "src": "assets/players/waymo-exploration-crossing-traffic/dggt.mp4",
+        "poster": "assets/players/waymo-exploration-crossing-traffic/dggt.webp",
+        "width": 576,
+        "height": 384
+      },
+      "storm": {
+        "src": "assets/players/waymo-exploration-crossing-traffic/storm.mp4",
+        "poster": "assets/players/waymo-exploration-crossing-traffic/storm.webp",
+        "width": 576,
+        "height": 384
+      },
+      "unisplat": {
+        "src": "assets/players/waymo-exploration-crossing-traffic/unisplat.mp4",
+        "poster": "assets/players/waymo-exploration-crossing-traffic/unisplat.webp",
+        "width": 576,
+        "height": 384
+      },
+      "pointweave": {
+        "src": "assets/players/waymo-exploration-crossing-traffic/pointweave.mp4",
+        "poster": "assets/players/waymo-exploration-crossing-traffic/pointweave.webp",
+        "width": 576,
+        "height": 384
+      },
+      "withoutLidar": {
+        "src": "assets/players/waymo-exploration-crossing-traffic/withoutLidar.mp4",
+        "poster": "assets/players/waymo-exploration-crossing-traffic/withoutLidar.webp",
+        "width": 576,
+        "height": 384
+      }
+    }
+  },
+  {
+    "id": "waymo-exploration-city-junction",
+    "title": "A city junction",
+    "dataset": "waymo",
+    "description": "The camera changes position while traffic and the surrounding street stay at one time.",
+    "group": "exploration",
+    "src": "assets/showcase/waymo-exploration-city-junction.mp4",
+    "poster": "assets/showcase/waymo-exploration-city-junction.webp",
+    "duration": 6.5,
+    "players": {
+      "dggt": {
+        "src": "assets/players/waymo-exploration-city-junction/dggt.mp4",
+        "poster": "assets/players/waymo-exploration-city-junction/dggt.webp",
+        "width": 576,
+        "height": 384
+      },
+      "storm": {
+        "src": "assets/players/waymo-exploration-city-junction/storm.mp4",
+        "poster": "assets/players/waymo-exploration-city-junction/storm.webp",
+        "width": 576,
+        "height": 384
+      },
+      "unisplat": {
+        "src": "assets/players/waymo-exploration-city-junction/unisplat.mp4",
+        "poster": "assets/players/waymo-exploration-city-junction/unisplat.webp",
+        "width": 576,
+        "height": 384
+      },
+      "pointweave": {
+        "src": "assets/players/waymo-exploration-city-junction/pointweave.mp4",
+        "poster": "assets/players/waymo-exploration-city-junction/pointweave.webp",
+        "width": 576,
+        "height": 384
+      },
+      "withoutLidar": {
+        "src": "assets/players/waymo-exploration-city-junction/withoutLidar.mp4",
+        "poster": "assets/players/waymo-exploration-city-junction/withoutLidar.webp",
+        "width": 576,
+        "height": 384
+      }
+    }
+  }
+]
+  </script>
+  <script type="application/json" id="showcase-references-data">
+{
+  "waymo-crowded-corner": {
+    "src": "assets/references/waymo-crowded-corner.mp4",
+    "poster": "assets/references/waymo-crowded-corner.webp",
+    "width": 576,
+    "height": 384,
+    "label": "GT"
+  },
+  "waymo-neighborhood-crossing": {
+    "src": "assets/references/waymo-neighborhood-crossing.mp4",
+    "poster": "assets/references/waymo-neighborhood-crossing.webp",
+    "width": 576,
+    "height": 384,
+    "label": "GT"
+  },
+  "waymo-boulevard": {
+    "src": "assets/references/waymo-boulevard.mp4",
+    "poster": "assets/references/waymo-boulevard.webp",
+    "width": 576,
+    "height": 384,
+    "label": "GT"
+  },
+  "waymo-signal": {
+    "src": "assets/references/waymo-signal.mp4",
+    "poster": "assets/references/waymo-signal.webp",
+    "width": 576,
+    "height": 384,
+    "label": "GT"
+  },
+  "waymo-highway": {
+    "src": "assets/references/waymo-highway.mp4",
+    "poster": "assets/references/waymo-highway.webp",
+    "width": 576,
+    "height": 384,
+    "label": "GT"
+  },
+  "waymo-night-junction": {
+    "src": "assets/references/waymo-night-junction.mp4",
+    "poster": "assets/references/waymo-night-junction.webp",
+    "width": 576,
+    "height": 384,
+    "label": "GT"
+  },
+  "waymo-neighborhood-turn": {
+    "src": "assets/references/waymo-neighborhood-turn.mp4",
+    "poster": "assets/references/waymo-neighborhood-turn.webp",
+    "width": 576,
+    "height": 384,
+    "label": "GT"
+  },
+  "waymo-curbside-pedestrians": {
+    "src": "assets/references/waymo-curbside-pedestrians.mp4",
+    "poster": "assets/references/waymo-curbside-pedestrians.webp",
+    "width": 576,
+    "height": 384,
+    "label": "GT"
+  },
+  "waymo-crowded-roadside": {
+    "src": "assets/references/waymo-crowded-roadside.mp4",
+    "poster": "assets/references/waymo-crowded-roadside.webp",
+    "width": 576,
+    "height": 384,
+    "label": "GT"
+  },
+  "waymo-shopping-center": {
+    "src": "assets/references/waymo-shopping-center.mp4",
+    "poster": "assets/references/waymo-shopping-center.webp",
+    "width": 576,
+    "height": 384,
+    "label": "GT"
+  },
+  "waymo-heavy-traffic": {
+    "src": "assets/references/waymo-heavy-traffic.mp4",
+    "poster": "assets/references/waymo-heavy-traffic.webp",
+    "width": 576,
+    "height": 384,
+    "label": "GT"
+  },
+  "waymo-downtown-crosswalks": {
+    "src": "assets/references/waymo-downtown-crosswalks.mp4",
+    "poster": "assets/references/waymo-downtown-crosswalks.webp",
+    "width": 576,
+    "height": 384,
+    "label": "GT"
+  },
+  "waymo-rain-delivery-van": {
+    "src": "assets/references/waymo-rain-delivery-van.mp4",
+    "poster": "assets/references/waymo-rain-delivery-van.webp",
+    "width": 576,
+    "height": 384,
+    "label": "GT"
+  },
+  "waymo-downtown-brake-lights": {
+    "src": "assets/references/waymo-downtown-brake-lights.mp4",
+    "poster": "assets/references/waymo-downtown-brake-lights.webp",
+    "width": 576,
+    "height": 384,
+    "label": "GT"
+  },
+  "waymo-camera-translation": {
+    "src": "assets/references/waymo-camera-translation.mp4",
+    "poster": "assets/references/waymo-camera-translation.webp",
+    "width": 576,
+    "height": 384,
+    "label": "GT"
+  },
+  "waymo-exploration-parking-lot": {
+    "src": "assets/references/waymo-exploration-parking-lot.mp4",
+    "poster": "assets/references/waymo-exploration-parking-lot.webp",
+    "width": 576,
+    "height": 384,
+    "label": "GT"
+  },
+  "waymo-exploration-city-crosswalk": {
+    "src": "assets/references/waymo-exploration-city-crosswalk.mp4",
+    "poster": "assets/references/waymo-exploration-city-crosswalk.webp",
+    "width": 576,
+    "height": 384,
+    "label": "GT"
+  },
+  "waymo-exploration-residential-sidewalk": {
+    "src": "assets/references/waymo-exploration-residential-sidewalk.mp4",
+    "poster": "assets/references/waymo-exploration-residential-sidewalk.webp",
+    "width": 576,
+    "height": 384,
+    "label": "GT"
+  },
+  "waymo-exploration-crowded-corner": {
+    "src": "assets/references/waymo-exploration-crowded-corner.mp4",
+    "poster": "assets/references/waymo-exploration-crowded-corner.webp",
+    "width": 576,
+    "height": 384,
+    "label": "GT"
+  },
+  "waymo-exploration-van-occlusion": {
+    "src": "assets/references/waymo-exploration-van-occlusion.mp4",
+    "poster": "assets/references/waymo-exploration-van-occlusion.webp",
+    "width": 576,
+    "height": 384,
+    "label": "GT"
+  },
+  "waymo-exploration-tram": {
+    "src": "assets/references/waymo-exploration-tram.mp4",
+    "poster": "assets/references/waymo-exploration-tram.webp",
+    "width": 576,
+    "height": 384,
+    "label": "GT"
+  },
+  "waymo-exploration-intersection-traffic": {
+    "src": "assets/references/waymo-exploration-intersection-traffic.mp4",
+    "poster": "assets/references/waymo-exploration-intersection-traffic.webp",
+    "width": 576,
+    "height": 384,
+    "label": "GT"
+  },
+  "waymo-exploration-crossing-traffic": {
+    "src": "assets/references/waymo-exploration-crossing-traffic.mp4",
+    "poster": "assets/references/waymo-exploration-crossing-traffic.webp",
+    "width": 576,
+    "height": 384,
+    "label": "GT"
+  },
+  "waymo-exploration-city-junction": {
+    "src": "assets/references/waymo-exploration-city-junction.mp4",
+    "poster": "assets/references/waymo-exploration-city-junction.webp",
+    "width": 576,
+    "height": 384,
+    "label": "GT"
+  },
+  "nuscenes-steel-bridge": {
+    "src": "assets/references/nuscenes-steel-bridge.mp4",
+    "poster": "assets/references/nuscenes-steel-bridge.webp",
+    "width": 640,
+    "height": 360,
+    "label": "GT"
+  },
+  "nuscenes-construction-turn": {
+    "src": "assets/references/nuscenes-construction-turn.mp4",
+    "poster": "assets/references/nuscenes-construction-turn.webp",
+    "width": 640,
+    "height": 360,
+    "label": "GT"
+  },
+  "av2-signal-and-bus": {
+    "src": "assets/references/av2-signal-and-bus.mp4",
+    "poster": "assets/references/av2-signal-and-bus.webp",
+    "width": 640,
+    "height": 638,
+    "label": "GT"
+  },
+  "av2-snowy-intersections": {
+    "src": "assets/references/av2-snowy-intersections.mp4",
+    "poster": "assets/references/av2-snowy-intersections.webp",
+    "width": 640,
+    "height": 638,
+    "label": "GT"
+  },
+  "nuscenes-tree-lined-crossing": {
+    "src": "assets/references/nuscenes-tree-lined-crossing.mp4",
+    "poster": "assets/references/nuscenes-tree-lined-crossing.webp",
+    "width": 640,
+    "height": 360,
+    "label": "GT"
+  },
+  "av2-busy-city-junction": {
+    "src": "assets/references/av2-busy-city-junction.mp4",
+    "poster": "assets/references/av2-busy-city-junction.webp",
+    "width": 640,
+    "height": 638,
+    "label": "GT"
+  }
+}
+  </script>
+  <script type="application/json" id="reconstruction-data">
+[
+  {
+    "id": "reconstruction-139",
+    "dataset": "waymo",
+    "group": "reconstruction",
+    "title": "Palm-lined arterial",
+    "src": "assets/reconstruction/reconstruction-139-1080p.mp4",
+    "poster": "assets/reconstruction/reconstruction-139-1080p.webp",
+    "width": 1920,
+    "height": 1080,
+    "duration": 24.4,
+    "label": "Reconstruction"
+  },
+  {
+    "id": "reconstruction-115",
+    "dataset": "waymo",
+    "group": "reconstruction",
+    "title": "Curving construction corridor",
+    "src": "assets/reconstruction/reconstruction-115-1080p.mp4",
+    "poster": "assets/reconstruction/reconstruction-115-1080p.webp",
+    "width": 1920,
+    "height": 1080,
+    "duration": 24.5,
+    "label": "Reconstruction"
+  },
+  {
+    "id": "reconstruction-112",
+    "dataset": "waymo",
+    "group": "reconstruction",
+    "title": "Suburban bend",
+    "src": "assets/reconstruction/reconstruction-112-1080p.mp4",
+    "poster": "assets/reconstruction/reconstruction-112-1080p.webp",
+    "width": 1920,
+    "height": 1080,
+    "duration": 24.3,
+    "label": "Reconstruction"
+  },
+  {
+    "id": "reconstruction-008",
+    "dataset": "waymo",
+    "group": "reconstruction",
+    "title": "Tree-lined neighborhood road",
+    "src": "assets/reconstruction/reconstruction-008-1080p.mp4",
+    "poster": "assets/reconstruction/reconstruction-008-1080p.webp",
+    "width": 1920,
+    "height": 1080,
+    "duration": 24.4,
+    "label": "Reconstruction"
+  },
+  {
+    "id": "reconstruction-102",
+    "dataset": "waymo",
+    "group": "reconstruction",
+    "title": "Downhill residential street",
+    "src": "assets/reconstruction/reconstruction-102-1080p.mp4",
+    "poster": "assets/reconstruction/reconstruction-102-1080p.webp",
+    "width": 1920,
+    "height": 1080,
+    "duration": 24.4,
+    "label": "Reconstruction"
+  }
+]
+  </script>
+  <script src="gallery.js?v=28a11a655611" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <main id="main">
+    <section class="container hero" aria-labelledby="title">
+      <h1 id="title">
+        <span class="paper-title-line"><strong>PointWeave:</strong> Learning Feature Association</span>
+        <span class="paper-title-line">for Feedforward 4D Driving Reconstruction</span>
+      </h1>
+      <ul class="paper-authors" aria-label="Authors">
+        <li><a href="https://bjhyzj.github.io/">Zhijie Yan</a><sup>1,*</sup></li>
+        <li><a href="https://scholar.google.com/citations?user=o-K_AoYAAAAJ&amp;hl=en">Chen Shi</a><sup>1,*</sup></li>
+        <li>Shuo LI<sup>1</sup></li>
+        <li>Kehua Sheng<sup>2</sup></li>
+        <li>Bo Zhang<sup>2</sup></li>
+        <li><a href="https://scholar.google.com/citations?user=DC9wzBgAAAAJ&amp;hl=en">Shaoshuai Shi</a><sup>2</sup></li>
+        <li><a href="https://llijiang.github.io/">Li Jiang</a><sup>1,†</sup></li>
+      </ul>
+      <p class="paper-affiliations">
+        <span><sup>1</sup> The Chinese University of Hong Kong, Shenzhen</span>
+        <span><sup>2</sup> Voyager Research, Didi Chuxing</span>
+      </p>
+      <p class="paper-author-note">* Equal contribution. † Corresponding author.</p>
+      <div class="paper-links">
+        <a href="https://arxiv.org/" aria-label="arXiv homepage" title="arXiv">
+          <img src="assets/logos/arxiv.svg" width="60" height="27" alt="">
+        </a>
+        <a href="https://github.com/BJHYZJ/PointWeave" aria-label="PointWeave code on GitHub" title="PointWeave on GitHub">
+          <img src="assets/logos/github.svg" width="88" height="20" alt="">
+        </a>
+      </div>
+    </section>
+
+    <section class="container gallery-section" id="videos" data-group="nvs" aria-labelledby="videos-heading">
+      <h2 id="videos-heading">Novel View Synthesis</h2>
+      <p id="gallery-status" class="gallery-status" role="status">Loading videos…</p>
+      <noscript><p>Enable JavaScript to browse the videos.</p></noscript>
+      <figure id="selected-scene" aria-label="NVS scene carousel" hidden>
+        <div class="scene-stage">
+          <button class="scene-arrow previous" id="previous-scene" type="button" aria-label="Previous NVS scene" aria-controls="nvs-comparison"></button>
+          <div class="scene-frame">
+            <div class="comparison-grid" id="nvs-comparison"></div>
+          </div>
+          <button class="scene-arrow next" id="next-scene" type="button" aria-label="Next NVS scene" aria-controls="nvs-comparison"></button>
+          <div class="scene-dots" id="scene-dots" role="group" aria-label="Choose an NVS scene"></div>
+        </div>
+        <figcaption class="scene-caption">
+          <h3 class="scene-title" id="scene-title"></h3>
+          <p class="scene-description" id="scene-description" hidden></p>
+          <p class="player-status" id="player-status" role="status" hidden></p>
+        </figcaption>
+        <p class="scene-announcement visually-hidden" role="status"></p>
+      </figure>
+    </section>
+
+    <section class="container gallery-section" id="exploration" data-group="exploration" aria-labelledby="exploration-heading" hidden>
+      <h2 id="exploration-heading">View Exploration</h2>
+      <figure aria-label="View Exploration scene carousel">
+        <div class="scene-stage">
+          <button class="scene-arrow previous" type="button" aria-label="Previous exploration scene" aria-controls="exploration-comparison"></button>
+          <div class="scene-frame">
+            <div class="comparison-grid" id="exploration-comparison"></div>
+          </div>
+          <button class="scene-arrow next" type="button" aria-label="Next exploration scene" aria-controls="exploration-comparison"></button>
+          <div class="scene-dots" role="group" aria-label="Choose an exploration scene"></div>
+        </div>
+        <figcaption class="scene-caption">
+          <h3 class="scene-title"></h3>
+          <p class="scene-description" hidden></p>
+          <p class="player-status" role="status" hidden></p>
+        </figcaption>
+        <p class="scene-announcement visually-hidden" role="status"></p>
+      </figure>
+    </section>
+
+    <section class="container gallery-section" id="supplementary-video" data-group="reconstruction" aria-labelledby="reconstruction-heading" hidden>
+      <h2 id="reconstruction-heading">Reconstruction</h2>
+      <figure aria-label="Reconstruction scene carousel">
+        <div class="scene-stage">
+          <button class="scene-arrow previous" type="button" aria-label="Previous reconstruction scene" aria-controls="reconstruction-comparison"></button>
+          <div class="scene-frame">
+            <div class="comparison-grid" id="reconstruction-comparison"></div>
+          </div>
+          <button class="scene-arrow next" type="button" aria-label="Next reconstruction scene" aria-controls="reconstruction-comparison"></button>
+          <div class="scene-dots" role="group" aria-label="Choose a reconstruction scene"></div>
+        </div>
+        <figcaption class="scene-caption">
+          <h3 class="scene-title"></h3>
+          <p class="scene-description" hidden></p>
+          <p class="player-status" role="status" hidden></p>
+        </figcaption>
+        <p class="scene-announcement visually-hidden" role="status"></p>
+      </figure>
+    </section>
+
+    <section class="container content-section" id="method" aria-labelledby="method-heading">
+      <div class="section-heading">
+        <h2 id="method-heading">Method</h2>
+        <p>PointWeave reconstructs dynamic driving scenes from sparse context images. Box-local queries gather features according to pixel ownership, and a shared scene state renders RGB and depth at requested times and camera poses.</p>
+      </div>
+      <figure class="paper-figure">
+        <a href="assets/figures/feature-association.png">
+          <img src="assets/figures/feature-association.png" alt="Five panels compare pixel ownership, dynamic query placement, time-conditioned geometry and appearance, and the fraction of objects without queries." width="1979" height="504" loading="lazy" decoding="async">
+        </a>
+        <figcaption><strong>Figure 1. Feature association for static and dynamic reconstruction.</strong> Schematic comparisons illustrate pixel ownership versus coarse box-based feature assignment (a), box-local query placement versus depth unprojection (b), and time-conditioned geometry and appearance versus rigid motion and fixed appearance (c–d). For context-visible objects at least 70 m from their nearest supporting camera, box-local placement reduces the zero-query rate from 23.09% to 0.88% (e).</figcaption>
+      </figure>
+      <figure class="paper-figure">
+        <a href="assets/figures/architecture.png">
+          <img src="assets/figures/architecture.png" alt="Three stages of the PointWeave pipeline show context feature extraction, ownership-guided aggregation, and time-conditioned Gaussian decoding." width="1423" height="495" loading="lazy" decoding="async">
+        </a>
+        <figcaption><strong>Figure 2. PointWeave architecture.</strong> (a) Context images provide dense and contextual features. Depth places background queries, and tracked 3D boxes anchor dynamic queries. (b) Pixel ownership selects their image support and guides aggregation, while registers exchange information across query windows. Fused queries and reference Gaussians are cached in a shared scene state. (c) Target time conditions feature modulation and Gaussian decoding. Tracked poses transport dynamic objects, and the target camera renders RGB and depth. Dashed connections indicate the optional ownership-prediction route used by the without-LiDAR variant.</figcaption>
+      </figure>
+    </section>
+
+    <section class="container content-section" id="results" aria-labelledby="results-heading">
+      <div class="section-heading">
+        <h2 id="results-heading">Experimental results</h2>
+      </div>
+      <figure class="results-table">
+        <figcaption>
+          <strong id="waymo-table-title">Table 1. Quantitative NVS results on Waymo.</strong>
+          <span id="waymo-table-note">PointWeave scores 16 held-out frames per camera. Dynamic Only uses instance masks for moving objects; Full Image uses full-image RGB and far-field-excluded D-RMSE (m). Following DGGT [4] and PointForward [8], we report published baseline scores. † denotes image-predicted depth and ownership at inference.</span>
+        </figcaption>
+        <div class="table-scroll" role="region" aria-labelledby="waymo-table-title" tabindex="0">
+          <table aria-labelledby="waymo-table-title" aria-describedby="waymo-table-note">
+            <colgroup span="1"></colgroup>
+            <colgroup span="3"></colgroup>
+            <colgroup span="3"></colgroup>
+            <thead>
+              <tr><th scope="col" rowspan="2">Method</th><th scope="colgroup" colspan="3">Dynamic Only</th><th scope="colgroup" colspan="3">Full Image</th></tr>
+              <tr><th scope="col">PSNR ↑</th><th scope="col">SSIM ↑</th><th scope="col">D-RMSE ↓</th><th scope="col">PSNR ↑</th><th scope="col">SSIM ↑</th><th scope="col">D-RMSE ↓</th></tr>
+            </thead>
+            <tbody>
+              <tr class="table-group"><th scope="rowgroup" colspan="7">Per-scene optimization</th></tr>
+              <tr><th scope="row">EmerNeRF [35]</th><td>17.79</td><td>0.255</td><td>40.88</td><td>24.51</td><td>0.738</td><td>33.99</td></tr>
+              <tr><th scope="row">3DGS [12]</th><td>17.13</td><td>0.267</td><td>13.88</td><td>25.13</td><td>0.741</td><td>19.68</td></tr>
+              <tr><th scope="row">PVG [6]</th><td>15.51</td><td>0.128</td><td>15.91</td><td>22.38</td><td>0.661</td><td>13.01</td></tr>
+              <tr><th scope="row">DeformableGS [38]</th><td>17.10</td><td>0.266</td><td>12.14</td><td>25.29</td><td>0.761</td><td>14.79</td></tr>
+            </tbody>
+            <tbody>
+              <tr class="table-group"><th scope="rowgroup" colspan="7">Feedforward reconstruction</th></tr>
+              <tr><th scope="row">LGM [26]</th><td>19.58</td><td>0.443</td><td>9.43</td><td>23.59</td><td>0.691</td><td>8.02</td></tr>
+              <tr><th scope="row">GS-LRM [41]</th><td>20.02</td><td>0.520</td><td>9.95</td><td>25.18</td><td>0.753</td><td>7.94</td></tr>
+              <tr><th scope="row">Depth Anything 3 [16]</th><td>15.96</td><td>0.429</td><td>12.20</td><td>23.27</td><td>0.686</td><td>11.66</td></tr>
+              <tr><th scope="row">AnySplat [11]</th><td>15.99</td><td>0.418</td><td>10.45</td><td>23.32</td><td>0.687</td><td>10.31</td></tr>
+              <tr><th scope="row">UniSplat [23]</th><td>-</td><td>-</td><td>-</td><td>25.12</td><td>0.74</td><td>-</td></tr>
+              <tr><th scope="row">STORM [36]</th><td>22.10</td><td>0.624</td><td>7.50</td><td>26.38</td><td>0.794</td><td>5.48</td></tr>
+              <tr><th scope="row">DGGT [4]</th><td>22.80</td><td>0.651</td><td>6.55</td><td>27.41</td><td>0.846</td><td>3.47</td></tr>
+              <tr><th scope="row">PointForward [8]</th><td>25.01</td><td><u>0.768</u></td><td>6.07</td><td>28.48</td><td>0.861</td><td><u>3.35</u></td></tr>
+            </tbody>
+            <tbody>
+              <tr><th scope="row">PointWeave (ours)<sup title="without-LiDAR variant">†</sup></th><td><u>25.65</u></td><td>0.751</td><td><u>3.91</u></td><td><u>30.10</u></td><td><u>0.868</u></td><td>4.15</td></tr>
+              <tr class="table-best"><th scope="row">PointWeave (ours)</th><td>26.15</td><td>0.771</td><td>3.82</td><td>31.15</td><td>0.886</td><td>2.98</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+      <figure class="paper-figure results-figure">
+        <a href="assets/figures/waymo-qualitative.png">
+          <img src="assets/figures/waymo-qualitative.png" alt="Waymo novel-view comparison on pedestrians, vehicles, occlusion, and a changing traffic signal." width="1493" height="1220" loading="lazy">
+        </a>
+        <figcaption><strong>Qualitative NVS on Waymo.</strong> Rows show pedestrians, vehicles, and the same signal at two target times (green, then yellow in each pair). PointWeave separates nearby pedestrians and preserves the signal housing as its color changes. Methods use their respective inputs. Section C.3 of the supplement describes the comparison, including DGGT’s use of target RGB for sky.</figcaption>
+      </figure>
+    </section>
+
+  </main>
+
+</body>
+</html>
