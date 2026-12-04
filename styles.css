@@ -84,12 +84,15 @@ button { font: inherit; }
   min-height: 44px;
 }
 .paper-links a:hover { opacity: 0.75; }
+.paper-abstract { max-width: 80ch; margin-bottom: clamp(28px, 3.2vw, 46px); }
+.paper-abstract h2 { margin-bottom: 10px; text-align: center; }
+.paper-abstract p { font-size: clamp(1rem, 1.25vw, 1.0625rem); }
 .gallery-section { max-width: 1040px; padding-bottom: clamp(38px, 6vw, 72px); scroll-margin-top: 24px; }
 .gallery-section + .gallery-section {
   padding-top: clamp(32px, 5vw, 60px);
   border-top: 1px solid var(--rule);
 }
-.gallery-section h2, .section-heading h2 {
+.paper-abstract h2, .gallery-section h2, .section-heading h2 {
   font-size: clamp(1.15rem, 2vw, 1.45rem);
   line-height: 1.2;
   letter-spacing: -0.038em;

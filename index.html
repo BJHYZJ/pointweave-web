@@ -20,7 +20,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="PointWeave reconstructs dynamic driving scenes from sparse context images. Explore the method, experimental results, and videos on Waymo, nuScenes, and Argoverse 2.">
   <title>PointWeave | Feedforward 4D Driving Reconstruction</title>
-  <link rel="stylesheet" href="styles.css?v=08b63b1cdde8">
+  <link rel="stylesheet" href="styles.css?v=ff939d21de1f">
   <script type="application/json" id="showcase-data">
 [
   {
@@ -1582,6 +1582,11 @@
           <img src="assets/logos/github.svg" width="88" height="20" alt="">
         </a>
       </div>
+    </section>
+
+    <section class="container paper-abstract" aria-labelledby="abstract-heading">
+      <h2 id="abstract-heading">Abstract</h2>
+      <p>PointWeave reconstructs dynamic driving scenes in a feedforward pass from sparse, calibrated camera views, depth, and tracked 3D boxes. It places background queries on surfaces using depth and initializes moving-object queries inside their tracked boxes. When a pedestrian crosses in front of a car, pixel ownership tells each query which image features belong to its object. The LiDAR-assisted model uses precomputed ownership masks, while the without-LiDAR variant estimates depth and ownership from images. PointWeave fuses the observations once. At each target time, a Gaussian decoder combines the supplied object motion with learned changes in shape and appearance to render RGB and depth from new viewpoints.</p>
     </section>
 
     <section class="container gallery-section" id="videos" data-group="nvs" aria-labelledby="videos-heading">
